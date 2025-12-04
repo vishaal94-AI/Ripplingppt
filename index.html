@@ -25,6 +25,8 @@
             --border: #e5e5e5;
             --blue: #3b6eb5;
             --blue-light: #e3ecf7;
+            --purple: #7c3aed;
+            --purple-light: #ede9fe;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -177,6 +179,7 @@
         .metric-card.warning::before { background: var(--warning); }
         .metric-card.danger::before { background: var(--danger); }
         .metric-card.blue::before { background: var(--blue); }
+        .metric-card.purple::before { background: var(--purple); }
 
         .metric-label {
             font-size: 0.55rem;
@@ -199,6 +202,7 @@
         .metric-card.warning .metric-value { color: var(--warning); }
         .metric-card.danger .metric-value { color: var(--danger); }
         .metric-card.blue .metric-value { color: var(--blue); }
+        .metric-card.purple .metric-value { color: var(--purple); }
 
         .metric-desc {
             font-size: 0.65rem;
@@ -234,6 +238,7 @@
         .content-card-icon.warning { background: var(--warning-light); }
         .content-card-icon.accent { background: var(--accent-dim); }
         .content-card-icon.blue { background: var(--blue-light); }
+        .content-card-icon.purple { background: var(--purple-light); }
 
         .content-card-title {
             font-weight: 600;
@@ -260,6 +265,7 @@
 
         .chart-container.tall { height: 180px; }
         .chart-container.short { height: 120px; }
+        .chart-container.xlarge { height: 220px; }
 
         /* Correlation Visual */
         .correlation-row {
@@ -413,6 +419,85 @@
         .status-pill.success { background: var(--success-light); color: var(--success); }
         .status-pill.warning { background: var(--warning-light); color: var(--warning); }
         .status-pill.danger { background: var(--danger-light); color: var(--danger); }
+
+        /* Segment Strategy Cards */
+        .segment-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            position: relative;
+            border-left: 4px solid var(--border);
+        }
+
+        .segment-card.smb { border-left-color: var(--danger); }
+        .segment-card.mm { border-left-color: var(--accent); }
+        .segment-card.ent { border-left-color: var(--blue); }
+        .segment-card.peo { border-left-color: var(--success); }
+
+        .segment-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.4rem;
+        }
+
+        .segment-name {
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .segment-card.smb .segment-name { color: var(--danger); }
+        .segment-card.mm .segment-name { color: var(--accent); }
+        .segment-card.ent .segment-name { color: var(--blue); }
+        .segment-card.peo .segment-name { color: var(--success); }
+
+        .segment-pattern {
+            font-size: 0.6rem;
+            font-weight: 600;
+            padding: 0.15rem 0.4rem;
+            border-radius: 100px;
+            background: var(--paper-warm);
+            color: var(--ink-muted);
+        }
+
+        .segment-insight {
+            font-size: 0.7rem;
+            color: var(--ink-muted);
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .segment-insight strong { color: var(--ink); }
+
+        .segment-target {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--paper-warm);
+            padding: 0.4rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .segment-target-label {
+            font-size: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-muted);
+        }
+
+        .segment-target-value {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        .segment-card.smb .segment-target-value { color: var(--danger); }
+        .segment-card.mm .segment-target-value { color: var(--accent); }
+        .segment-card.ent .segment-target-value { color: var(--blue); }
+        .segment-card.peo .segment-target-value { color: var(--success); }
 
         /* Action Cards */
         .action-card {
@@ -679,6 +764,33 @@
             font-weight: 500;
         }
 
+        /* Legend for multi-line chart */
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.65rem;
+            color: var(--ink-muted);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.smb { background: var(--danger); }
+        .legend-dot.mm { background: var(--accent); }
+        .legend-dot.ent { background: var(--blue); }
+        .legend-dot.peo { background: var(--success); }
+
         /* Responsive */
         @media (max-width: 1200px) {
             .slide { padding: 1.25rem; }
@@ -702,9 +814,9 @@
         <div class="top-bar">
             <div class="logo">Implementation CSAT Analysis</div>
             <div class="slide-counter">
-                <span class="counter-text">Slide <span id="currentSlide">1</span> of <span id="totalSlides">8</span></span>
+                <span class="counter-text">Slide <span id="currentSlide">1</span> of <span id="totalSlides">9</span></span>
                 <div class="progress-bar">
-                    <div class="progress-fill" id="progressBar" style="width: 12.5%"></div>
+                    <div class="progress-fill" id="progressBar" style="width: 11.1%"></div>
                 </div>
             </div>
         </div>
@@ -940,11 +1052,92 @@
                 </div>
             </div>
 
-            <!-- Slide 5: What's Not Working -->
+            <!-- NEW Slide 5: Duration by Segment -->
             <div class="slide" data-slide="5">
                 <div class="slide-inner">
                     <div class="slide-header">
-                        <div class="slide-number">04 — Key Gaps</div>
+                        <div class="slide-number">04 — Critical Nuance</div>
+                        <h2 class="slide-title">Speed Isn't One-Size-Fits-All</h2>
+                        <p class="slide-subtitle">For high-complexity implementations (5+ products), optimal duration varies dramatically by segment.</p>
+                    </div>
+
+                    <div class="content-card" style="margin-bottom: 1rem;">
+                        <div class="content-card-header">
+                            <div class="content-card-icon purple">📉</div>
+                            <div class="content-card-title">CSAT by Duration — High Product Complexity Only</div>
+                        </div>
+                        <div class="chart-container xlarge">
+                            <canvas id="durationSegmentChart"></canvas>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item"><span class="legend-dot smb"></span> SMB</div>
+                            <div class="legend-item"><span class="legend-dot mm"></span> Mid-Market</div>
+                            <div class="legend-item"><span class="legend-dot ent"></span> Enterprise</div>
+                            <div class="legend-item"><span class="legend-dot peo"></span> PEO</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-4">
+                        <div class="segment-card smb">
+                            <div class="segment-card-header">
+                                <span class="segment-name">SMB</span>
+                                <span class="segment-pattern">Faster = Better</span>
+                            </div>
+                            <p class="segment-insight"><strong>4.71 CSAT</strong> at &lt;30 days, drops to <strong>3.75</strong> beyond 90 days. Speed is paramount.</p>
+                            <div class="segment-target">
+                                <span class="segment-target-label">Target</span>
+                                <span class="segment-target-value">&lt;60 Days</span>
+                            </div>
+                        </div>
+                        <div class="segment-card mm">
+                            <div class="segment-card-header">
+                                <span class="segment-name">Mid-Market</span>
+                                <span class="segment-pattern">Goldilocks Zone</span>
+                            </div>
+                            <p class="segment-insight"><strong>4.59 CSAT</strong> at 30-60 days. Rushed (&lt;30d) drops to <strong>3.60</strong>. Too slow also hurts.</p>
+                            <div class="segment-target">
+                                <span class="segment-target-label">Target</span>
+                                <span class="segment-target-value">45 Days</span>
+                            </div>
+                        </div>
+                        <div class="segment-card ent">
+                            <div class="segment-card-header">
+                                <span class="segment-name">Enterprise</span>
+                                <span class="segment-pattern">Thorough &gt; Fast</span>
+                            </div>
+                            <p class="segment-insight"><strong>4.50 CSAT</strong> at 60-90 days. Rushed (30-60d) scores only <strong>4.00</strong>. Don't compress.</p>
+                            <div class="segment-target">
+                                <span class="segment-target-label">Target</span>
+                                <span class="segment-target-value">60-90 Days</span>
+                            </div>
+                        </div>
+                        <div class="segment-card peo">
+                            <div class="segment-card-header">
+                                <span class="segment-name">PEO</span>
+                                <span class="segment-pattern">Duration-Agnostic</span>
+                            </div>
+                            <p class="segment-insight">Stable <strong>4.4–4.5 CSAT</strong> regardless of timeline. Less sensitive to pace.</p>
+                            <div class="segment-target">
+                                <span class="segment-target-label">Target</span>
+                                <span class="segment-target-value">Flexible</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="key-point">
+                        <div class="key-point-label">Strategic Implication</div>
+                        <p class="key-point-text">
+                            <strong>Segment-based project planning is essential.</strong> SMBs need out-of-the-box speed. Mid-Market needs a 45-day rhythm. Enterprise perceives longer timelines as "white glove" — rushing them creates chaos, not satisfaction.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: What's Not Working -->
+            <div class="slide" data-slide="6">
+                <div class="slide-inner">
+                    <div class="slide-header">
+                        <div class="slide-number">05 — Key Gaps</div>
                         <h2 class="slide-title">Where We're Losing</h2>
                         <p class="slide-subtitle">The Global segment represents our highest-priority improvement opportunity.</p>
                     </div>
@@ -1017,11 +1210,11 @@
                 </div>
             </div>
 
-            <!-- Slide 6: Value & Timing -->
-            <div class="slide" data-slide="6">
+            <!-- Slide 7: Value & Timing -->
+            <div class="slide" data-slide="7">
                 <div class="slide-inner">
                     <div class="slide-header">
-                        <div class="slide-number">05 — Value Realization</div>
+                        <div class="slide-number">06 — Value Realization</div>
                         <h2 class="slide-title">When Customers See Value</h2>
                         <p class="slide-subtitle">First payroll and quick starts correlate with higher satisfaction — underutilized levers.</p>
                     </div>
@@ -1078,16 +1271,16 @@
                 </div>
             </div>
 
-            <!-- Slide 7: Strategic Actions -->
-            <div class="slide" data-slide="7">
+            <!-- Slide 8: Strategic Actions -->
+            <div class="slide" data-slide="8">
                 <div class="slide-inner">
                     <div class="slide-header">
-                        <div class="slide-number">06 — Strategic Actions</div>
-                        <h2 class="slide-title">Three High-Leverage Initiatives</h2>
+                        <div class="slide-number">07 — Strategic Actions</div>
+                        <h2 class="slide-title">Four High-Leverage Initiatives</h2>
                         <p class="slide-subtitle">Built directly on the data patterns — each tied to specific metrics.</p>
                     </div>
 
-                    <div class="grid-3">
+                    <div class="grid-4">
                         <div class="action-card">
                             <div class="action-number">1</div>
                             <div class="action-priority q1">Q1 Priority</div>
@@ -1099,7 +1292,7 @@
                             </p>
                             <div class="action-target">
                                 <div class="action-target-label">6-Month Target</div>
-                                <div class="action-target-value">Reduce IM scores ≤3 by 50%</div>
+                                <div class="action-target-value">Reduce IM ≤3 by 50%</div>
                             </div>
                         </div>
                         <div class="action-card">
@@ -1108,7 +1301,7 @@
                             <h3 class="action-title">Global/Complex Pod</h3>
                             <p class="action-desc">
                                 Target Global's <strong>-0.65 CSAT gap</strong> and <strong>52% low-Setup</strong>. 
-                                Dedicated team, lower ratio, readiness checklist, "known gotchas" docs.
+                                Dedicated team, lower ratio, readiness checklist.
                             </p>
                             <div class="action-target">
                                 <div class="action-target-label">6-Month Target</div>
@@ -1117,11 +1310,24 @@
                         </div>
                         <div class="action-card">
                             <div class="action-number">3</div>
-                            <div class="action-priority q2">Q2 Initiative</div>
-                            <h3 class="action-title">Speed & Setup Quality</h3>
+                            <div class="action-priority q1">Q1 Priority</div>
+                            <h3 class="action-title">Segment-Based Pacing</h3>
                             <p class="action-desc">
-                                Target 75% &lt;45 days (<strong>4.58 CSAT / 90.9%</strong> for that bucket). 
-                                3-day kickoff, guided paths, rewrite help articles.
+                                <strong>SMB: &lt;60d</strong> out-of-box speed. <strong>MM: ~45d</strong> sweet spot.
+                                <strong>ENT: 60-90d</strong> thorough journey. Stop one-size-fits-all.
+                            </p>
+                            <div class="action-target">
+                                <div class="action-target-label">6-Month Target</div>
+                                <div class="action-target-value">Segment-tuned SLAs</div>
+                            </div>
+                        </div>
+                        <div class="action-card">
+                            <div class="action-number">4</div>
+                            <div class="action-priority q2">Q2 Initiative</div>
+                            <h3 class="action-title">Setup Quality Push</h3>
+                            <p class="action-desc">
+                                3-day kickoff standard, guided config paths, 
+                                rewrite help articles. Target 75% &lt;45 days.
                             </p>
                             <div class="action-target">
                                 <div class="action-target-label">6-Month Target</div>
@@ -1132,13 +1338,13 @@
                 </div>
             </div>
 
-            <!-- Slide 8: Projected Outcomes & Questions -->
-            <div class="slide" data-slide="8">
+            <!-- Slide 9: Projected Outcomes & Questions -->
+            <div class="slide" data-slide="9">
                 <div class="slide-inner">
                     <div class="slide-header">
-                        <div class="slide-number">07 — Outcomes & Open Questions</div>
+                        <div class="slide-number">08 — Outcomes & Open Questions</div>
                         <h2 class="slide-title">6-Month Horizon Targets</h2>
-                        <p class="slide-subtitle">If we improve these three levers, the data suggests we can materially move the needle.</p>
+                        <p class="slide-subtitle">If we improve these levers, the data suggests we can materially move the needle.</p>
                     </div>
 
                     <div class="grid-5">
@@ -1167,8 +1373,8 @@
                     <div class="key-point">
                         <div class="key-point-label">Core Recommendation</div>
                         <p class="key-point-text">
-                            <strong>Double down on IM excellence, Setup quality, and Global/complex specialization, while engineering for speed.</strong>
-                            If we improve those three levers, we can materially reduce detractors, close the Global gap, and move the entire CSAT distribution up.
+                            <strong>Double down on IM excellence, Setup quality, Global/complex specialization, and segment-tuned pacing.</strong>
+                            If we improve those four levers, we can materially reduce detractors, close the Global gap, and move the entire CSAT distribution up.
                         </p>
                     </div>
 
@@ -1188,8 +1394,8 @@
                                 Quantify how early signals (slow kickoff, low Setup, no payroll) predict churn and expansion, and formalize an at-risk scoring model.
                             </div>
                             <div class="question-item">
-                                <strong>Capacity & Coverage</strong>
-                                Map CSAT and Setup performance against client-to-IM ratios, especially in the Global/complex pod, to inform hiring and staffing plans.
+                                <strong>Segment Pacing Validation</strong>
+                                A/B test segment-specific timeline guidance to confirm the duration patterns hold with controlled experiments.
                             </div>
                         </div>
                     </div>
@@ -1404,7 +1610,102 @@
                 chartsInitialized[4] = true;
             }
 
+            // NEW: Duration by Segment Chart (Slide 5)
             if (slideNum === 5) {
+                new Chart(document.getElementById('durationSegmentChart'), {
+                    type: 'line',
+                    data: {
+                        labels: ['<30 Days', '30-60 Days', '60-90 Days', '>90 Days'],
+                        datasets: [
+                            {
+                                label: 'SMB',
+                                data: [4.71, 4.35, 4.10, 3.75],
+                                borderColor: '#c43d3d',
+                                backgroundColor: 'rgba(196, 61, 61, 0.08)',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 6,
+                                pointBackgroundColor: '#c43d3d',
+                                pointBorderColor: 'white',
+                                pointBorderWidth: 2
+                            },
+                            {
+                                label: 'Mid-Market',
+                                data: [3.60, 4.59, 4.20, 4.00],
+                                borderColor: '#c9a227',
+                                backgroundColor: 'rgba(201, 162, 39, 0.08)',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 6,
+                                pointBackgroundColor: '#c9a227',
+                                pointBorderColor: 'white',
+                                pointBorderWidth: 2
+                            },
+                            {
+                                label: 'Enterprise',
+                                data: [4.10, 4.00, 4.50, 4.29],
+                                borderColor: '#3b6eb5',
+                                backgroundColor: 'rgba(59, 110, 181, 0.08)',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 6,
+                                pointBackgroundColor: '#3b6eb5',
+                                pointBorderColor: 'white',
+                                pointBorderWidth: 2
+                            },
+                            {
+                                label: 'PEO',
+                                data: [4.45, 4.50, 4.42, 4.40],
+                                borderColor: '#2d8a6e',
+                                backgroundColor: 'rgba(45, 138, 110, 0.08)',
+                                borderWidth: 3,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 6,
+                                pointBackgroundColor: '#2d8a6e',
+                                pointBorderColor: 'white',
+                                pointBorderWidth: 2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        scales: {
+                            y: { 
+                                min: 3.4, 
+                                max: 5, 
+                                grid: { color: '#f0f0f0' },
+                                title: { display: true, text: 'Avg CSAT', font: { size: 10 } }
+                            },
+                            x: { 
+                                grid: { display: false },
+                                title: { display: true, text: 'Implementation Duration', font: { size: 10 } }
+                            }
+                        },
+                        plugins: { 
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#1a1a2e',
+                                titleFont: { size: 11 },
+                                bodyFont: { size: 10 },
+                                padding: 10,
+                                cornerRadius: 4
+                            }
+                        }
+                    }
+                });
+                chartsInitialized[5] = true;
+            }
+
+            if (slideNum === 6) {
                 // Global Compare Chart
                 new Chart(document.getElementById('globalCompareChart'), {
                     type: 'bar',
@@ -1457,7 +1758,7 @@
                         plugins: { legend: { display: false } }
                     }
                 });
-                chartsInitialized[5] = true;
+                chartsInitialized[6] = true;
             }
         }
 
