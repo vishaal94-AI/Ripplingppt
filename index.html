@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Implementation CSAT | Executive Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --ink: #1a1a2e;
+            --ink-light: #2d2d44;
+            --ink-muted: #6b6b80;
+            --paper: #fafafa;
+            --paper-warm: #f5f4f1;
+            --accent: #c9a227;
+            --accent-light: #e8d78a;
+            --accent-dim: rgba(201, 162, 39, 0.12);
+            --success: #2d8a6e;
+            --success-light: #d4ede4;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --danger: #c43d3d;
+            --danger-light: #fde8e8;
+            --border: #e5e5e5;
+            --blue: #3b6eb5;
+            --blue-light: #e3ecf7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--paper-warm);
+            color: var(--ink);
+            line-height: 1.6;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .presentation {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 2rem;
+            background: var(--ink);
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 0.95rem;
+        }
+
+        .slide-counter {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .counter-text {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .counter-text span { color: white; font-weight: 600; }
+
+        .progress-bar {
+            width: 100px;
+            height: 3px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* Slides Container */
+        .slides-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background: var(--paper);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            padding: 1.5rem 2.5rem;
+            display: none;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-inner {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Slide Header */
+        .slide-header {
+            margin-bottom: 1.25rem;
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 0.4rem;
+        }
+
+        .slide-number {
+            display: inline-block;
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.3rem;
+        }
+
+        .slide-title {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.5rem;
+            font-weight: 400;
+            line-height: 1.2;
+        }
+
+        .slide-subtitle {
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+            max-width: 800px;
+            margin-top: 0.3rem;
+        }
+
+        /* Grid Layouts */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
+        .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; }
+
+        /* Metric Cards */
+        .metric-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            position: relative;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .metric-card.accent::before { background: var(--accent); }
+        .metric-card.success::before { background: var(--success); }
+        .metric-card.warning::before { background: var(--warning); }
+        .metric-card.danger::before { background: var(--danger); }
+        .metric-card.blue::before { background: var(--blue); }
+
+        .metric-label {
+            font-size: 0.55rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .metric-value {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.75rem;
+            line-height: 1;
+            margin-bottom: 0.1rem;
+        }
+
+        .metric-card.accent .metric-value { color: var(--accent); }
+        .metric-card.success .metric-value { color: var(--success); }
+        .metric-card.warning .metric-value { color: var(--warning); }
+        .metric-card.danger .metric-value { color: var(--danger); }
+        .metric-card.blue .metric-value { color: var(--blue); }
+
+        .metric-desc {
+            font-size: 0.65rem;
+            color: var(--ink-muted);
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 1rem;
+        }
+
+        .content-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .content-card-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .content-card-icon.success { background: var(--success-light); }
+        .content-card-icon.danger { background: var(--danger-light); }
+        .content-card-icon.warning { background: var(--warning-light); }
+        .content-card-icon.accent { background: var(--accent-dim); }
+        .content-card-icon.blue { background: var(--blue-light); }
+
+        .content-card-title {
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .content-card-text {
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+            line-height: 1.5;
+        }
+
+        .content-card-text strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            height: 150px;
+            position: relative;
+            margin-top: 0.5rem;
+        }
+
+        .chart-container.tall { height: 180px; }
+        .chart-container.short { height: 120px; }
+
+        /* Correlation Visual */
+        .correlation-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem;
+            background: var(--paper-warm);
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        .correlation-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            min-width: 80px;
+        }
+
+        .correlation-bar {
+            flex: 1;
+            height: 10px;
+            background: var(--border);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .correlation-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.8s ease;
+        }
+
+        .correlation-fill.primary { background: linear-gradient(90deg, var(--accent), var(--accent-light)); }
+        .correlation-fill.secondary { background: linear-gradient(90deg, var(--blue), #6b9bd1); }
+
+        .correlation-value {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.2rem;
+            font-weight: 400;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .correlation-value.primary { color: var(--accent); }
+        .correlation-value.secondary { color: var(--blue); }
+
+        /* Insight List */
+        .insight-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .insight-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.4rem;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+        }
+
+        .insight-list li:last-child { border-bottom: none; }
+
+        .insight-list li::before {
+            content: '→';
+            color: var(--accent);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .insight-list li strong { color: var(--ink); }
+
+        /* Key Point */
+        .key-point {
+            background: var(--paper-warm);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .key-point-label {
+            font-size: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.2rem;
+        }
+
+        .key-point-text {
+            font-size: 0.8rem;
+            color: var(--ink);
+            line-height: 1.5;
+        }
+
+        .key-point-text strong { color: var(--accent); }
+
+        /* Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.7rem;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 0.4rem 0.3rem;
+            font-size: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-muted);
+            border-bottom: 2px solid var(--ink);
+            background: var(--paper-warm);
+        }
+
+        .data-table td {
+            padding: 0.35rem 0.3rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--ink-muted);
+        }
+
+        .data-table tr:hover { background: var(--paper-warm); }
+        .data-table .name { font-weight: 600; color: var(--ink); }
+
+        .data-table .score {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 0.85rem;
+        }
+
+        .data-table .score.high { color: var(--success); }
+        .data-table .score.mid { color: var(--warning); }
+        .data-table .score.low { color: var(--danger); }
+
+        .data-table tr.highlight { background: var(--danger-light); }
+        .data-table tr.highlight-success { background: var(--success-light); }
+
+        .status-pill {
+            display: inline-block;
+            font-size: 0.45rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.1rem 0.35rem;
+            border-radius: 100px;
+        }
+
+        .status-pill.success { background: var(--success-light); color: var(--success); }
+        .status-pill.warning { background: var(--warning-light); color: var(--warning); }
+        .status-pill.danger { background: var(--danger-light); color: var(--danger); }
+
+        /* Action Cards */
+        .action-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 1rem;
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .action-number {
+            position: absolute;
+            top: -8px;
+            left: 0.75rem;
+            background: var(--accent);
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 700;
+        }
+
+        .action-priority {
+            display: inline-block;
+            font-size: 0.45rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 0.12rem 0.35rem;
+            border-radius: 100px;
+            margin-bottom: 0.4rem;
+        }
+
+        .action-priority.q1 { background: var(--danger-light); color: var(--danger); }
+        .action-priority.q2 { background: var(--warning-light); color: var(--warning); }
+
+        .action-title {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .action-desc {
+            font-size: 0.7rem;
+            color: var(--ink-muted);
+            margin-bottom: 0.6rem;
+            flex: 1;
+            line-height: 1.45;
+        }
+
+        .action-desc strong { color: var(--ink); }
+
+        .action-target {
+            background: var(--paper-warm);
+            border-radius: 5px;
+            padding: 0.4rem 0.6rem;
+            margin-top: auto;
+        }
+
+        .action-target-label {
+            font-size: 0.45rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-muted);
+            margin-bottom: 0.05rem;
+        }
+
+        .action-target-value {
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--success);
+        }
+
+        /* Outcomes Grid */
+        .outcome-card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 0.6rem;
+            text-align: center;
+        }
+
+        .outcome-value {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.25rem;
+            color: var(--success);
+            line-height: 1;
+            margin-bottom: 0.1rem;
+        }
+
+        .outcome-label {
+            font-size: 0.55rem;
+            color: var(--ink-muted);
+        }
+
+        /* Questions Box */
+        .questions-box {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+        }
+
+        .questions-label {
+            font-size: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .questions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+        }
+
+        .question-item {
+            font-size: 0.7rem;
+            color: var(--ink-muted);
+            line-height: 1.35;
+            padding-left: 0.6rem;
+            border-left: 2px solid var(--border);
+        }
+
+        .question-item strong { color: var(--ink); display: block; margin-bottom: 0.1rem; font-size: 0.65rem; }
+
+        /* Navigation */
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 2rem;
+            background: white;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .nav-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--border);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            width: 16px;
+            border-radius: 4px;
+        }
+
+        .nav-dot:hover { background: var(--ink-muted); }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.35rem;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.35rem 0.7rem;
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--ink-muted);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: white;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-btn:disabled:hover {
+            background: white;
+            border-color: var(--border);
+            color: var(--ink-muted);
+        }
+
+        /* Title Slide */
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .title-badge {
+            display: inline-block;
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.6rem;
+        }
+
+        .title-main {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 2.5rem;
+            font-weight: 400;
+            line-height: 1.15;
+            margin-bottom: 0.6rem;
+        }
+
+        .title-subtitle {
+            font-size: 0.95rem;
+            color: var(--ink-muted);
+            max-width: 550px;
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+
+        .title-meta {
+            display: flex;
+            gap: 1.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .title-meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-meta-label {
+            font-size: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--ink-muted);
+            margin-bottom: 0.1rem;
+        }
+
+        .title-meta-value {
+            font-size: 0.85rem;
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .slide { padding: 1.25rem; }
+            .grid-3 { grid-template-columns: 1fr 1fr; }
+            .grid-4 { grid-template-columns: 1fr 1fr; }
+            .grid-5 { grid-template-columns: repeat(3, 1fr); }
+            .questions-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 1rem; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .grid-5 { grid-template-columns: 1fr 1fr; }
+            .title-main { font-size: 1.75rem; }
+            .title-meta { flex-direction: column; gap: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <div class="top-bar">
+            <div class="logo">Implementation CSAT Analysis</div>
+            <div class="slide-counter">
+                <span class="counter-text">Slide <span id="currentSlide">1</span> of <span id="totalSlides">8</span></span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 12.5%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slides-container">
+            <!-- Slide 1: Title -->
+            <div class="slide active" data-slide="1">
+                <div class="slide-inner title-slide">
+                    <div class="title-badge">Executive Summary</div>
+                    <h1 class="title-main">Implementation CSAT<br>Performance Analysis</h1>
+                    <p class="title-subtitle">
+                        Who the customer works with, how well we set them up, and how fast we move largely determine their experience.
+                    </p>
+                    <div class="title-meta">
+                        <div class="title-meta-item">
+                            <span class="title-meta-label">Period</span>
+                            <span class="title-meta-value">Sep 2023 – Jan 2024</span>
+                        </div>
+                        <div class="title-meta-item">
+                            <span class="title-meta-label">Total Responses</span>
+                            <span class="title-meta-value">468 Valid CSAT</span>
+                        </div>
+                        <div class="title-meta-item">
+                            <span class="title-meta-label">Segments</span>
+                            <span class="title-meta-value">8 Customer Types</span>
+                        </div>
+                        <div class="title-meta-item">
+                            <span class="title-meta-label">Primary Drivers</span>
+                            <span class="title-meta-value">IM Experience & Setup Quality</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Overall Health -->
+            <div class="slide" data-slide="2">
+                <div class="slide-inner">
+                    <div class="slide-header">
+                        <div class="slide-number">01 — Overall Health</div>
+                        <h2 class="slide-title">Strong Base, Room to Tighten</h2>
+                        <p class="slide-subtitle">We are not in "fix the plane" territory — we are in "tighten the variance and scale the best pilots" territory.</p>
+                    </div>
+
+                    <div class="grid-4">
+                        <div class="metric-card accent">
+                            <div class="metric-label">Overall CSAT</div>
+                            <div class="metric-value">4.23</div>
+                            <div class="metric-desc">out of 5.0</div>
+                        </div>
+                        <div class="metric-card success">
+                            <div class="metric-label">Favorable (4-5)</div>
+                            <div class="metric-value">80.3%</div>
+                            <div class="metric-desc">376 of 468</div>
+                        </div>
+                        <div class="metric-card success">
+                            <div class="metric-label">Perfect 5</div>
+                            <div class="metric-value">59%</div>
+                            <div class="metric-desc">276 promoters</div>
+                        </div>
+                        <div class="metric-card danger">
+                            <div class="metric-label">Detractors (1-3)</div>
+                            <div class="metric-value">19.7%</div>
+                            <div class="metric-desc">92 at risk</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-top: 1rem;">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon accent">📊</div>
+                                <div class="content-card-title">CSAT Score Distribution</div>
+                            </div>
+                            <div class="chart-container tall">
+                                <canvas id="csatDistChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon blue">📈</div>
+                                <div class="content-card-title">Monthly Trend (Sep – Jan)</div>
+                            </div>
+                            <div class="chart-container tall">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="key-point">
+                        <div class="key-point-label">Prioritization Framework</div>
+                        <p class="key-point-text">
+                            I prioritized themes that (1) explain most variance, (2) touch the largest number of customers, and (3) are operationally in our control: 
+                            <strong>Implementation Manager quality, Setup quality, and implementation speed.</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Two Core Levers -->
+            <div class="slide" data-slide="3">
+                <div class="slide-inner">
+                    <div class="slide-header">
+                        <div class="slide-number">02 — Core Drivers</div>
+                        <h2 class="slide-title">Two Levers Explain Almost Everything</h2>
+                        <p class="slide-subtitle">Correlation analysis reveals the primary drivers of satisfaction.</p>
+                    </div>
+
+                    <div class="content-card" style="margin-bottom: 1rem;">
+                        <div class="content-card-header">
+                            <div class="content-card-icon accent">📐</div>
+                            <div class="content-card-title">Correlation with Overall CSAT</div>
+                        </div>
+                        <div class="correlation-row">
+                            <span class="correlation-label">IM Experience</span>
+                            <div class="correlation-bar">
+                                <div class="correlation-fill primary" style="width: 84%;"></div>
+                            </div>
+                            <span class="correlation-value primary">r = 0.84</span>
+                        </div>
+                        <div class="correlation-row">
+                            <span class="correlation-label">Setup Quality</span>
+                            <div class="correlation-bar">
+                                <div class="correlation-fill secondary" style="width: 69%;"></div>
+                            </div>
+                            <span class="correlation-value secondary">r = 0.69</span>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon accent">👤</div>
+                                <div class="content-card-title">Driver #1: IM Experience</div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="managerChart"></canvas>
+                            </div>
+                            <table class="data-table" style="margin-top: 0.5rem;">
+                                <thead>
+                                    <tr><th>IM Score</th><th>Count</th><th>Avg CSAT</th><th>% Low</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="highlight"><td class="name">1-3</td><td>66</td><td class="score low">2.20</td><td class="score low">87%</td></tr>
+                                    <tr><td class="name">4</td><td>53</td><td class="score mid">3.80</td><td>34%</td></tr>
+                                    <tr class="highlight-success"><td class="name">5</td><td>349</td><td class="score high">4.67</td><td>6%</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon blue">⚙️</div>
+                                <div class="content-card-title">Driver #2: Setup Experience</div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="setupChart"></canvas>
+                            </div>
+                            <table class="data-table" style="margin-top: 0.5rem;">
+                                <thead>
+                                    <tr><th>Setup Score</th><th>Count</th><th>Avg CSAT</th><th>% Low</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="highlight"><td class="name">1-3</td><td>122</td><td class="score low">2.73</td><td class="score low">68%</td></tr>
+                                    <tr><td class="name">4</td><td>115</td><td class="score high">4.36</td><td>9%</td></tr>
+                                    <tr class="highlight-success"><td class="name">5</td><td>231</td><td class="score high">4.89</td><td>1%</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="key-point">
+                        <div class="key-point-label">What Stood Out Most</div>
+                        <p class="key-point-text">
+                            The size of this effect was the single biggest finding: <strong>"When the IM is great, CSAT is almost guaranteed."</strong> 
+                            Customers with <strong>both IM ≤3 AND Setup ≤3</strong> average only <strong>1.88 CSAT</strong> — the "double failure" zone requiring automatic escalation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: What's Working -->
+            <div class="slide" data-slide="4">
+                <div class="slide-inner">
+                    <div class="slide-header">
+                        <div class="slide-number">03 — Bright Spots</div>
+                        <h2 class="slide-title">Where We're Winning</h2>
+                        <p class="slide-subtitle">These are the labs we can mine for process, playbooks, and coaching content.</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon success">🏆</div>
+                                <div class="content-card-title">Top Performing Segments</div>
+                            </div>
+                            <div class="chart-container tall">
+                                <canvas id="segmentChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon success">⚡</div>
+                                <div class="content-card-title">Speed as a Proven Win</div>
+                            </div>
+                            <div class="chart-container tall">
+                                <canvas id="cycleChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-top: 1rem;">
+                        <div class="metric-card success">
+                            <div class="metric-label">Channel CSAT</div>
+                            <div class="metric-value">4.67</div>
+                            <div class="metric-desc">89% favorable — Top segment</div>
+                        </div>
+                        <div class="metric-card success">
+                            <div class="metric-label">&lt;45 Days CSAT</div>
+                            <div class="metric-value">4.58</div>
+                            <div class="metric-desc">90.9% favorable</div>
+                        </div>
+                        <div class="metric-card accent">
+                            <div class="metric-label">Quick Start (0-3d)</div>
+                            <div class="metric-value">4.40</div>
+                            <div class="metric-desc">84.6% favorable</div>
+                        </div>
+                    </div>
+
+                    <div class="key-point">
+                        <div class="key-point-label">Key Takeaway</div>
+                        <p class="key-point-text">
+                            <strong>Fast, well-orchestrated implementations create delight.</strong> Channel, PEO, and Admin Services have clearer playbooks, less ambiguity, and more repeatable flows. First impressions set the tone.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: What's Not Working -->
+            <div class="slide" data-slide="5">
+                <div class="slide-inner">
+                    <div class="slide-header">
+                        <div class="slide-number">04 — Key Gaps</div>
+                        <h2 class="slide-title">Where We're Losing</h2>
+                        <p class="slide-subtitle">The Global segment represents our highest-priority improvement opportunity.</p>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon danger">🌍</div>
+                                <div class="content-card-title">Global Segment Crisis</div>
+                            </div>
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th>Metric</th><th>Global</th><th>Others</th><th>Gap</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="name">Avg CSAT</td>
+                                        <td class="score low">3.62</td>
+                                        <td class="score high">4.27</td>
+                                        <td class="score low">-0.65</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="name">Avg Setup</td>
+                                        <td class="score low">3.29</td>
+                                        <td class="score">4.07</td>
+                                        <td class="score low">-0.78</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="name">Low Setup %</td>
+                                        <td class="score low">52%</td>
+                                        <td>~25%</td>
+                                        <td class="score low">+27pp</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="name">High Setup (5)</td>
+                                        <td class="score low">9.5%</td>
+                                        <td>~40%</td>
+                                        <td class="score low">-30pp</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="chart-container short" style="margin-top: 0.5rem;">
+                                <canvas id="globalCompareChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon danger">🚧</div>
+                                <div class="content-card-title">Setup as the Choke Point</div>
+                            </div>
+                            <ul class="insight-list">
+                                <li><strong>Low Setup (1-3)</strong> = 26% of responses but <strong>68% of detractors</strong></li>
+                                <li>Keywords: <strong>"delay", "confus", "complex", "bug", "global"</strong></li>
+                                <li>Customers cite <strong>unclear instructions and DIY feel</strong></li>
+                                <li>Global: <strong>compliance confusion, integration pain</strong></li>
+                                <li>Even great IM can't save <strong>poor Setup experience</strong></li>
+                            </ul>
+                            <div class="chart-container short" style="margin-top: 0.5rem;">
+                                <canvas id="productChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="key-point">
+                        <div class="key-point-label">Root Cause</div>
+                        <p class="key-point-text">
+                            Qualitative themes mirror the numbers: confusion around <strong>global edge cases</strong>, painful <strong>compliance and migrations</strong>, and a feeling of <strong>"trial and error" vs guided expertise</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Value & Timing -->
+            <div class="slide" data-slide="6">
+                <div class="slide-inner">
+                    <div class="slide-header">
+                        <div class="slide-number">05 — Value Realization</div>
+                        <h2 class="slide-title">When Customers See Value</h2>
+                        <p class="slide-subtitle">First payroll and quick starts correlate with higher satisfaction — underutilized levers.</p>
+                    </div>
+
+                    <div class="grid-4">
+                        <div class="metric-card success">
+                            <div class="metric-label">Ran Payroll</div>
+                            <div class="metric-value">4.35</div>
+                            <div class="metric-desc">83% favorable</div>
+                        </div>
+                        <div class="metric-card warning">
+                            <div class="metric-label">No Payroll</div>
+                            <div class="metric-value">4.13</div>
+                            <div class="metric-desc">78% favorable</div>
+                        </div>
+                        <div class="metric-card accent">
+                            <div class="metric-label">0-3 Day Start</div>
+                            <div class="metric-value">4.40</div>
+                            <div class="metric-desc">84.6% favorable</div>
+                        </div>
+                        <div class="metric-card blue">
+                            <div class="metric-label">Median Cycle</div>
+                            <div class="metric-value">65d</div>
+                            <div class="metric-desc">Target: &lt;45 days</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-top: 1rem;">
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon warning">📊</div>
+                                <div class="content-card-title">Underutilized Risk Signals</div>
+                            </div>
+                            <ul class="insight-list">
+                                <li>Only <strong>14 implementations flagged "at-risk"</strong> with CSAT responses</li>
+                                <li>Flagged show lower Setup (<strong>3.18 vs 4.07</strong>)</li>
+                                <li>"Ran payroll" not yet used as <strong>proactive risk trigger</strong></li>
+                                <li>Leading indicators exist but <strong>not stitched into process</strong></li>
+                            </ul>
+                        </div>
+                        <div class="content-card">
+                            <div class="content-card-header">
+                                <div class="content-card-icon blue">📈</div>
+                                <div class="content-card-title">Trend Observation</div>
+                            </div>
+                            <ul class="insight-list">
+                                <li>CSAT trend is <strong>stable but not improving</strong></li>
+                                <li>November dip: <strong>4.08 CSAT, 74.6% favorable</strong></li>
+                                <li>December recovered to <strong>4.31 CSAT</strong></li>
+                                <li>No clear upward trend — <strong>need intervention</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Strategic Actions -->
+            <div class="slide" data-slide="7">
+                <div class="slide-inner">
+                    <div class="slide-header">
+                        <div class="slide-number">06 — Strategic Actions</div>
+                        <h2 class="slide-title">Three High-Leverage Initiatives</h2>
+                        <p class="slide-subtitle">Built directly on the data patterns — each tied to specific metrics.</p>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="action-card">
+                            <div class="action-number">1</div>
+                            <div class="action-priority q1">Q1 Priority</div>
+                            <h3 class="action-title">IM Excellence Program</h3>
+                            <p class="action-desc">
+                                Protect our #1 driver (<strong>r=0.84</strong>). 
+                                Profile top 10% IMs, codify "5-Star Playbook", 
+                                target coaching for IMs with avg &lt;4.0.
+                            </p>
+                            <div class="action-target">
+                                <div class="action-target-label">6-Month Target</div>
+                                <div class="action-target-value">Reduce IM scores ≤3 by 50%</div>
+                            </div>
+                        </div>
+                        <div class="action-card">
+                            <div class="action-number">2</div>
+                            <div class="action-priority q1">Q1 Priority</div>
+                            <h3 class="action-title">Global/Complex Pod</h3>
+                            <p class="action-desc">
+                                Target Global's <strong>-0.65 CSAT gap</strong> and <strong>52% low-Setup</strong>. 
+                                Dedicated team, lower ratio, readiness checklist, "known gotchas" docs.
+                            </p>
+                            <div class="action-target">
+                                <div class="action-target-label">6-Month Target</div>
+                                <div class="action-target-value">Global Setup: 3.29 → 4.0+</div>
+                            </div>
+                        </div>
+                        <div class="action-card">
+                            <div class="action-number">3</div>
+                            <div class="action-priority q2">Q2 Initiative</div>
+                            <h3 class="action-title">Speed & Setup Quality</h3>
+                            <p class="action-desc">
+                                Target 75% &lt;45 days (<strong>4.58 CSAT / 90.9%</strong> for that bucket). 
+                                3-day kickoff, guided paths, rewrite help articles.
+                            </p>
+                            <div class="action-target">
+                                <div class="action-target-label">6-Month Target</div>
+                                <div class="action-target-value">Low Setup: 26% → &lt;20%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Projected Outcomes & Questions -->
+            <div class="slide" data-slide="8">
+                <div class="slide-inner">
+                    <div class="slide-header">
+                        <div class="slide-number">07 — Outcomes & Open Questions</div>
+                        <h2 class="slide-title">6-Month Horizon Targets</h2>
+                        <p class="slide-subtitle">If we improve these three levers, the data suggests we can materially move the needle.</p>
+                    </div>
+
+                    <div class="grid-5">
+                        <div class="outcome-card">
+                            <div class="outcome-value">4.5+</div>
+                            <div class="outcome-label">Target CSAT</div>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-value">85%</div>
+                            <div class="outcome-label">Favorable Rate</div>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-value">4.0+</div>
+                            <div class="outcome-label">Global CSAT</div>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-value">-50%</div>
+                            <div class="outcome-label">Low IM Scores</div>
+                        </div>
+                        <div class="outcome-card">
+                            <div class="outcome-value">&lt;15%</div>
+                            <div class="outcome-label">Detractor Rate</div>
+                        </div>
+                    </div>
+
+                    <div class="key-point">
+                        <div class="key-point-label">Core Recommendation</div>
+                        <p class="key-point-text">
+                            <strong>Double down on IM excellence, Setup quality, and Global/complex specialization, while engineering for speed.</strong>
+                            If we improve those three levers, we can materially reduce detractors, close the Global gap, and move the entire CSAT distribution up.
+                        </p>
+                    </div>
+
+                    <div class="questions-box">
+                        <div class="questions-label">Learning Agenda: What We'll Validate Next</div>
+                        <div class="questions-grid">
+                            <div class="question-item">
+                                <strong>IM Playbook</strong>
+                                Distill the specific behaviors of top-quartile IMs (cadence, artifacts, escalation patterns) and turn them into measurable coaching standards.
+                            </div>
+                            <div class="question-item">
+                                <strong>Global Complexity</strong>
+                                Segment Global by country, product, and integrations to pinpoint the highest-friction patterns and whether they're product, process, or partner gaps.
+                            </div>
+                            <div class="question-item">
+                                <strong>Early-Warning Model</strong>
+                                Quantify how early signals (slow kickoff, low Setup, no payroll) predict churn and expansion, and formalize an at-risk scoring model.
+                            </div>
+                            <div class="question-item">
+                                <strong>Capacity & Coverage</strong>
+                                Map CSAT and Setup performance against client-to-IM ratios, especially in the Global/complex pod, to inform hiring and staffing plans.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="questions-box" style="margin-top: 0.75rem; border-left: 4px solid var(--ink-muted);">
+                        <div class="questions-label" style="color: var(--ink-muted);">Questions This Data Leaves Us With</div>
+                        <div class="questions-grid">
+                            <div class="question-item">
+                                <strong>IM Variance</strong>
+                                Why do some IMs consistently score 5s while others struggle? Is it skill, tenure, workload, or segment mix?
+                            </div>
+                            <div class="question-item">
+                                <strong>Global Root Cause</strong>
+                                Is Global's gap driven by product complexity, partner quality, compliance burden, or staffing ratios?
+                            </div>
+                            <div class="question-item">
+                                <strong>November Dip</strong>
+                                What caused the November drop to 4.08? Seasonal? Staffing? A specific cohort?
+                            </div>
+                            <div class="question-item">
+                                <strong>Churn Link</strong>
+                                Do low CSAT scores actually predict churn and contraction, or do customers complain but stay?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-controls">
+            <div class="nav-dots" id="navDots"></div>
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" disabled>← Previous</button>
+                <button class="nav-btn" id="nextBtn">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chart defaults
+        Chart.defaults.color = '#6b6b80';
+        Chart.defaults.borderColor = '#e5e5e5';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.font.size = 10;
+
+        // Initialize charts when slides become active
+        let chartsInitialized = {};
+
+        function initCharts(slideNum) {
+            if (chartsInitialized[slideNum]) return;
+
+            if (slideNum === 2) {
+                // CSAT Distribution
+                new Chart(document.getElementById('csatDistChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['1', '2', '3', '4', '5'],
+                        datasets: [{
+                            data: [25, 25, 42, 100, 276],
+                            backgroundColor: ['#c43d3d', '#c43d3d', '#d97706', '#3b6eb5', '#2d8a6e'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false }, title: { display: true, text: 'CSAT Score', font: { size: 9 } } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+
+                // Trend Chart
+                new Chart(document.getElementById('trendChart'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Sep', 'Oct', 'Nov', 'Dec', 'Jan'],
+                        datasets: [{
+                            data: [4.40, 4.38, 4.08, 4.31, 4.24],
+                            borderColor: '#1a1a2e',
+                            backgroundColor: 'rgba(26, 26, 46, 0.05)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 5,
+                            pointBackgroundColor: ctx => ctx.raw < 4.15 ? '#c43d3d' : '#1a1a2e',
+                            pointBorderColor: 'white',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 3.9, max: 4.6, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+                chartsInitialized[2] = true;
+            }
+
+            if (slideNum === 3) {
+                // Manager Chart
+                new Chart(document.getElementById('managerChart'), {
+                    type: 'line',
+                    data: {
+                        labels: ['1', '2', '3', '4', '5'],
+                        datasets: [{
+                            data: [1.00, 2.00, 2.75, 3.80, 4.67],
+                            borderColor: '#c9a227',
+                            backgroundColor: 'rgba(201, 162, 39, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 4,
+                            pointBackgroundColor: ctx => ctx.raw < 3.0 ? '#c43d3d' : ctx.raw < 4.0 ? '#d97706' : '#2d8a6e',
+                            pointBorderColor: 'white',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 0, max: 5, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false }, title: { display: true, text: 'IM Score → CSAT', font: { size: 9 } } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+
+                // Setup Chart
+                new Chart(document.getElementById('setupChart'), {
+                    type: 'line',
+                    data: {
+                        labels: ['1', '2', '3', '4', '5'],
+                        datasets: [{
+                            data: [2.00, 2.42, 3.22, 4.36, 4.89],
+                            borderColor: '#3b6eb5',
+                            backgroundColor: 'rgba(59, 110, 181, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3,
+                            pointRadius: 4,
+                            pointBackgroundColor: ctx => ctx.raw < 3.0 ? '#c43d3d' : ctx.raw < 4.0 ? '#d97706' : '#2d8a6e',
+                            pointBorderColor: 'white',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 0, max: 5, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false }, title: { display: true, text: 'Setup Score → CSAT', font: { size: 9 } } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+                chartsInitialized[3] = true;
+            }
+
+            if (slideNum === 4) {
+                // Segment Chart
+                new Chart(document.getElementById('segmentChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Global', 'EOR', 'MM', 'ProServ', 'SMB', 'ENT', 'PEO', 'Channel'],
+                        datasets: [{
+                            data: [3.62, 4.09, 4.10, 4.28, 4.29, 4.33, 4.41, 4.67],
+                            backgroundColor: ctx => ctx.raw < 4.0 ? '#c43d3d' : ctx.raw < 4.2 ? '#d97706' : '#2d8a6e',
+                            borderRadius: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        scales: {
+                            x: { min: 3.2, max: 5, grid: { color: '#f0f0f0' } },
+                            y: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+
+                // Cycle Chart
+                new Chart(document.getElementById('cycleChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['<45d', '45-75d', '76-105d', '>105d'],
+                        datasets: [{
+                            data: [4.58, 4.03, 4.22, 4.05],
+                            backgroundColor: ['#2d8a6e', '#c43d3d', '#3b6eb5', '#d97706'],
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 3.8, max: 4.8, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+                chartsInitialized[4] = true;
+            }
+
+            if (slideNum === 5) {
+                // Global Compare Chart
+                new Chart(document.getElementById('globalCompareChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['CSAT', 'Setup', 'IM Score'],
+                        datasets: [
+                            {
+                                label: 'Global',
+                                data: [3.62, 3.29, 3.97],
+                                backgroundColor: '#c43d3d',
+                                borderRadius: 3
+                            },
+                            {
+                                label: 'Others',
+                                data: [4.27, 4.07, 4.54],
+                                backgroundColor: '#2d8a6e',
+                                borderRadius: 3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 2.5, max: 5, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 10, padding: 8, font: { size: 9 } } } }
+                    }
+                });
+
+                // Product Chart
+                new Chart(document.getElementById('productChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Admin Svc', 'PEO', 'Unity+Pay', 'Unity Auto', 'Unity Only', 'Global EOR'],
+                        datasets: [{
+                            data: [4.73, 4.42, 4.15, 3.93, 3.69, 4.05],
+                            backgroundColor: ctx => ctx.raw < 4.0 ? '#c43d3d' : ctx.raw < 4.3 ? '#d97706' : '#2d8a6e',
+                            borderRadius: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { min: 3.2, max: 5, grid: { color: '#f0f0f0' } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+                chartsInitialized[5] = true;
+            }
+        }
+
+        // Navigation
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 1;
+
+        const navDots = document.getElementById('navDots');
+        for (let i = 1; i <= totalSlides; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'nav-dot' + (i === 1 ? ' active' : '');
+            dot.addEventListener('click', () => goToSlide(i));
+            navDots.appendChild(dot);
+        }
+
+        function updateSlide() {
+            slides.forEach(slide => slide.classList.remove('active'));
+            document.querySelector(`[data-slide="${currentSlide}"]`).classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide;
+            document.getElementById('totalSlides').textContent = totalSlides;
+            document.getElementById('progressBar').style.width = `${(currentSlide / totalSlides) * 100}%`;
+
+            document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i + 1 === currentSlide);
+            });
+
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+
+            // Initialize charts for current slide
+            setTimeout(() => initCharts(currentSlide), 100);
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            updateSlide();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', nextSlide);
+        document.getElementById('prevBtn').addEventListener('click', prevSlide);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        updateSlide();
+    </script>
+</body>
+</html>
